@@ -71,20 +71,20 @@ test('all research sources down: report still made, sources marked failed', asyn
 test('primary model fails: fallback model answers', async () => {
   const { status, body } = await post('AI invoice tool failprimary test');
   assert.equal(status, 200);
-  assert.equal(body.model, 'gemini-3.5-flash-lite');
+  assert.equal(body.model, 'gemini-3.5-flash');
 });
 
 test('primary returns broken JSON: fallback model answers', async () => {
   const { status, body } = await post('AI invoice tool badjson test');
   assert.equal(status, 200);
-  assert.equal(body.model, 'gemini-3.5-flash-lite');
+  assert.equal(body.model, 'gemini-3.5-flash');
 });
 
 test('both models fail: clear 502 ai_failed', async () => {
   const { status, body } = await post('AI invoice tool failai test');
   assert.equal(status, 502);
   assert.equal(body.error, 'ai_failed');
-  assert.equal(body.details.length, 2);
+  assert.equal(body.details.length, 4);
 });
 
 test('slow AI still finishes inside the budget', async () => {

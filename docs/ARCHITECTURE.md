@@ -18,7 +18,7 @@ User → ambujsharma.com (WordPress page with the embed)
 - **vercel**: `lib/agent.js` runs the pipeline inside the function. The whole run is capped at about 115 s (the website gives up at 125 s): planner 20 s, sources 12 s each in parallel, then primary and fallback Gemini models share what is left. Each Gemini call retries once on 429, 5xx or timeout.
 - **n8n**: the request goes to the n8n production webhook with the `X-Agent-Key` header (below).
 
-AI order in the Vercel backend: Claude (`claude-sonnet-5-5`, answer forced through one tool call so it is always JSON) → Gemini primary → Gemini fallback. With only a Claude key, Claude Haiku is the fallback. Query planning uses Claude Haiku or Gemini Flash-Lite.
+AI order in the Vercel backend: Claude (`claude-sonnet-5-5`, answer forced through one tool call so it is always JSON) → Gemini 3.6 Flash → 3.5 Flash → 3.5 Flash-Lite → 3.1 Flash-Lite (`GEMINI_MODELS`). On the free Gemini tier, 3.6 Flash often answers "high demand"; the next model usually works. Every skipped model is listed in `attempts` and in the report footer. With only a Claude key, Claude Haiku is the fallback. Query planning uses Claude Haiku or Gemini Flash-Lite.
 
 Relevance filter: after the 5 searches, a result is kept only if it contains a real word from the idea or at least two different words from the AI search queries; very common words such as open, source, self, hosted never count (DEV is matched on its title, because its tags always contain the searched tag). A source whose results were all off-topic is shown as empty. The n8n workflow uses the same rule.
 
