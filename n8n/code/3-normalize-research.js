@@ -111,26 +111,24 @@ else {
   );
 }
 
-// Keep only results that share a real word with the idea or the queries (same rule as lib/agent.js).
+// Relevance (same rule as lib/agent.js): keep a result that has a word from the idea itself,
+// or at least two different words from the AI search queries. DEV is matched on its title only.
 const STOP = new Set(('a an the i we you my our to for of in on at by with and or but is are be want build make create ' +
   'app application tool platform idea using use that this which who what how can will would should ' +
   'like new simple small based some any about from into it its me need help').split(' '));
-const WEAK = new Set('open source alternative team teams users user people free best good easy simple tool tools app apps'.split(' '));
-const keysOf = (parts) => [...new Set(parts.join(' ').toLowerCase()
-  .replace(/[^\p{L}\p{N}\s+#.]/gu, ' ').split(/\s+/).map((w) => w.replace(/^[.-]+|[.-]+$/g, ''))
-  .filter((w) => w.length >= 3 && !STOP.has(w) && !WEAK.has(w)))];
-// Strict: words from the idea only. If that leaves fewer than 6 results, also accept the search-query words.
-let keys = keysOf([v.topic]);
+const WEAK = new Set(('open source alternative alternatives team teams users user people free best good easy simple tool tools app apps ' +
+  'self hosted hosting platform software system service services project projects data online web based framework library').split(' '));
+const wordsOf = (text) => [...new Set(String(text).toLowerCase().replace(/[^\p{L}\p{N}\s+#.]/gu, ' ').split(/\s+/)
+  .map((w) => w.replace(/^[.-]+|[.-]+$/g, '')))].filter((w) => w.length >= 3 && !STOP.has(w) && !WEAK.has(w));
+const ideaKeys = wordsOf(v.topic);
+const searchKeys = wordsOf(Object.values(v.queries || {}).join(' ')).filter((w) => !ideaKeys.includes(w));
 const isRelevant = (it) => {
-  if (!keys.length) return true;
+  if (!ideaKeys.length && !searchKeys.length) return true;
   const hay = (it.source === 'DEV' ? it.title : [it.title, it.description, ...(it.tags || []), ...(it.topics || [])].join(' ')).toLowerCase();
-  return keys.some((k) => hay.includes(k) || (k.length >= 7 && hay.includes(k.slice(0, 5))));
+  const has = (k) => hay.includes(k) || (k.length >= 7 && hay.includes(k.slice(0, 5)));
+  return ideaKeys.some(has) || searchKeys.filter(has).length >= 2;
 };
-let relevant = items.filter(isRelevant);
-if (!keys.length || relevant.length < 6) {
-  keys = keysOf([v.topic, ...Object.values(v.queries || {})]);
-  relevant = items.filter(isRelevant);
-}
+const relevant = items.filter(isRelevant);
 const filtered = items.length - relevant.length;
 const bySource = { GitHub: 'github', 'Hacker News': 'hackerNews', 'Stack Overflow': 'stackOverflow', DEV: 'devto', npm: 'npm' };
 for (const [src, key] of Object.entries(bySource)) {

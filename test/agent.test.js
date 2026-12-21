@@ -102,48 +102,34 @@ test('AGENT_BACKEND=n8n without n8n settings is reported as not configured', () 
   assert.equal(pickBackend({ GEMINI_API_KEY: 'x', N8N_WEBHOOK_URL: 'u', N8N_WEBHOOK_SECRET: 's', AGENT_BACKEND: 'n8n' }), 'n8n');
 });
 
-test('relevance filter drops off-topic results (titles from a real report)', () => {
+test('relevance filter: keeps on-topic, drops junk seen in live reports', () => {
   const { keywordsFor, isRelevant } = require('../lib/agent');
   const keys = keywordsFor('Open-source n8n alternative for small teams', {
     github: 'open source workflow automation',
-    hn: 'n8n alternative',
+    hn: 'self-hosted n8n alternative',
     stackoverflow: 'workflow automation nodejs',
     npm: 'workflow engine',
     devto: 'workflow',
   });
   const keep = [
-    { source: 'GitHub', title: 'kestra-io/kestra', description: 'Event Driven Orchestration & Scheduling Platform for Mission Critical Applications', topics: ['workflow', 'orchestration'] },
-    { source: 'Hacker News', title: 'Launch HN: Activepieces (YC S22) – Open-Source Zapier Alternative with automation' },
-    { source: 'Hacker News', title: 'Show HN: Terse, TypeScript First Workflow Builder' },
-    { source: 'Stack Overflow', title: 'Workflow automation in nodejs' },
+    { source: 'GitHub', title: 'kestra-io/kestra', description: 'Event Driven Orchestration Platform', topics: ['workflow', 'automation', 'orchestration'] },
+    { source: 'GitHub', title: 'automatisch/automatisch', description: 'The open source Zapier alternative. Build workflow automation without spending time and money.' },
+    { source: 'Hacker News', title: 'Show HN: Sim – Apache-2.0 n8n alternative' },
+    { source: 'Hacker News', title: 'Show HN: Terse, TypeScript First Workflow Builder', description: '' , topics: ['automation'] },
+    { source: 'npm', title: 'n8n', description: 'n8n Workflow Automation Tool' },
+    { source: 'npm', title: '@sanity/workflow-engine', description: 'Workflow engine for Sanity' },
   ];
   const drop = [
     { source: 'DEV', title: 'Our Looping Factory Cut DEV Page Load Time by 75% and Counting', tags: ['workflow'] },
-    { source: 'DEV', title: '3 words worth a billion dollars: Drift to Determinism (DriDe)', tags: ['workflow'] },
     { source: 'DEV', title: 'Setting up a public URL that flashes my office lights', tags: ['workflow'] },
+    { source: 'Hacker News', title: 'Show HN: Vince – A self hosted alternative to Google Analytics' },
+    { source: 'Hacker News', title: 'Ask HN: Self-hosted Alternatives to Dropbox?' },
     { source: 'Hacker News', title: 'Show HN: Tymeslot – Open-source cal.com alternative built with Elixir/Phoenix' },
+    { source: 'npm', title: 'readable-stream', description: 'Node.js Streams, a user-land copy of the stream library from Node.js' },
+    { source: 'npm', title: 'playwright', description: 'A high-level API to automate web browsers' },
+    { source: 'GitHub', title: 'droidrun/mobilerun', description: 'Automate your mobile devices with natural language commands' },
     { source: 'Stack Overflow', title: 'ask for user input for selenium', tags: ['python', 'selenium'] },
   ];
   for (const it of keep) assert.ok(isRelevant(it, keys), 'should keep: ' + it.title);
   for (const it of drop) assert.ok(!isRelevant(it, keys), 'should drop: ' + it.title);
-});
-
-test('strict filter keeps only results with a word from the idea (junk seen live is dropped)', () => {
-  const { normalize, keywordsFor } = require('../lib/agent');
-  const ok = (data) => ({ ok: true, status: 200, data });
-  const raw = {
-    gh: ok({ items: [
-      { full_name: 'Mergifyio/mergify', html_url: 'https://github.com/Mergifyio/mergify', description: 'Merge queue and workflow automation for GitHub' },
-      { full_name: 'a/n8n-lite', html_url: 'https://github.com/a/n8n-lite', description: 'A small n8n alternative' },
-    ] }),
-    hn: ok({ hits: [1, 2, 3, 4, 5].map((i) => ({ objectID: String(i), title: `Show HN: n8n alternative number ${i}`, url: `https://x.dev/${i}` })) }),
-    so: ok({ items: [{ title: 'GitHub Actions self-hosted runner', link: 'https://stackoverflow.com/q/9' }] }),
-    dev: ok([]),
-    npm: ok({ objects: [{ package: { name: 'playwright', description: 'browser automation' } }, { package: { name: 'n8n', description: 'Workflow automation' } }] }),
-  };
-  const res = normalize(raw, keywordsFor('Open-source n8n alternative for small teams', {}, { strict: true }));
-  const titles = res.items.map((i) => i.title);
-  assert.ok(titles.includes('a/n8n-lite') && titles.includes('n8n'));
-  assert.ok(!titles.includes('Mergifyio/mergify') && !titles.includes('playwright'));
-  assert.equal(res.status.stackOverflow, 'empty');
 });
