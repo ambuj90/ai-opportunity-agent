@@ -12,7 +12,9 @@
 <body>
 <a class="back" href="https://ambujsharma.com/">← ambujsharma.com</a>
 <!-- AI Developer Opportunity Agent: embeddable UI (WordPress Custom HTML / WPCode snippet).
-     Set data-api to the deployed Vercel API. No secrets in this file. -->
+     data-api   = the deployed Vercel API.
+     data-intro = "off" hides the built-in title block when the page already has its own title.
+     No secrets in this file. -->
 <div id="aoa-app" data-api="/api/analyze">
 <style>
 #aoa-app{--a-bg:#07090c;--a-panel:#0d1117;--a-panel2:#11161d;--a-line:rgba(236,240,243,.10);--a-line2:rgba(236,240,243,.18);--a-text:#ecf0f3;--a-dim:#9aa4af;--a-mint:#7ee2b8;--a-mint-ink:#07140f;--a-amber:#f2c66d;--a-red:#ff8a7a;--a-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -46,6 +48,7 @@
 #aoa-app .note{color:var(--a-dim);font-size:13px}
 #aoa-app .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #aoa-app [hidden]{display:none!important}
+#aoa-app[data-intro="off"]{padding-top:8px}#aoa-app[data-intro="off"] .aoa-intro{display:none}#aoa-app[data-intro="off"] .flow{margin-top:0}
 #aoa-app .progress{margin-top:22px}
 #aoa-app .steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 #aoa-app .steps li{display:flex;gap:12px;align-items:center;color:var(--a-dim);font-size:15px}
@@ -104,9 +107,9 @@
 @media (max-width:760px){#aoa-app .grid{grid-template-columns:1fr}#aoa-app .hero{grid-template-columns:1fr;justify-items:start}#aoa-app td:first-child{width:36%}}
 </style>
 
-<span class="eyebrow"><i></i>n8n workflow · live research · Gemini</span>
+<div class="aoa-intro"><span class="eyebrow"><i></i>n8n workflow · live research · Gemini</span>
 <h1>AI Developer <em>Opportunity Agent</em></h1>
-<p class="lede">Describe a product or project idea. An n8n workflow searches GitHub, Hacker News, Stack Overflow, DEV and npm right now, removes duplicates, and an AI model turns what it found into a scored opportunity report: what exists, the gaps, an MVP, a tech stack and a roadmap.</p>
+<p class="lede">Describe a product or project idea. An n8n workflow searches GitHub, Hacker News, Stack Overflow, DEV and npm right now, removes duplicates, and an AI model turns what it found into a scored opportunity report: what exists, the gaps, an MVP, a tech stack and a roadmap.</p></div>
 <div class="flow" aria-label="How a request flows"><span>Your idea</span>→<span>Vercel API</span>→<span><b>n8n</b> workflow</span>→<span>5 live sources</span>→<span><b>Gemini</b></span>→<span>Report</span></div>
 
 <form class="card" id="aoa-form" novalidate>
