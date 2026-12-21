@@ -352,10 +352,11 @@
     toolbar.appendChild(again); toolbar.appendChild(md);
     results.appendChild(el('div', { class: 'meta' }, [
       el('span', { text: 'Model: ' + (d.model || 'AI') }),
-      el('span', { text: 'Workflow time: ' + Math.round((d.durationMs || 0) / 1000) + 's' }),
+      el('span', { text: 'Time: ' + Math.round((d.durationMs || 0) / 1000) + 's' }),
       el('span', { text: 'Search plan: ' + (d.research.plannedBy === 'ai' ? 'AI' : 'keywords') }),
       el('span', { text: 'Generated: ' + new Date(d.generatedAt).toLocaleString() })
-    ]));
+    ].concat(d.attempts && d.attempts.length ? [el('span', { class: 'attempts', title: d.attempts.join('\n'), text: 'Backup model used (' + d.attempts.length + ' skipped): ' + d.attempts[0].slice(0, 90) })] : [])
+     .concat(d.research && d.research.filtered ? [el('span', { text: 'Off-topic results removed: ' + d.research.filtered })] : [])));
     results.appendChild(toolbar);
     results.hidden = false;
     results.firstChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
