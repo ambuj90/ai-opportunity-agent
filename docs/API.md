@@ -1,6 +1,6 @@
 # API
 
-Base URL: `https://ai-opportunity-agent.vercel.app`
+Base URL: `https://ai-opportunity-agent-vert.vercel.app`
 
 ## `POST /api/analyze`
 

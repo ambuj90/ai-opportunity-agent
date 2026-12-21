@@ -2,7 +2,7 @@
 
 Type a product idea. An **n8n workflow** researches it live on **GitHub, Hacker News, Stack Overflow, DEV and npm**, removes duplicates, and **Gemini** turns the findings into a scored opportunity report: what already exists, market signals, gaps, an MVP, a tech stack, architecture, roadmap, content ideas and a final verdict. Every fact about an existing project links back to the source it came from.
 
-**Live:** https://ambujsharma.com/ai-opportunity-agent/ · **API:** https://ai-opportunity-agent.vercel.app/api/health
+**Live:** https://ambujsharma.com/ai-opportunity-agent/ · **API:** https://ai-opportunity-agent-vert.vercel.app/api/health
 
 ![Report on desktop](docs/screenshots/desktop-4-report.png)
 
