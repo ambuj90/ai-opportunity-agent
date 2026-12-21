@@ -46,3 +46,16 @@ Live screenshots (admin bar cropped):
 - `docs/screenshots/live-progress.jpg`
 
 The `desktop-*` and `mobile-*` PNGs come from the local mock run (sample data), used for layout checks at 1280 px and 390 px.
+
+## Production, Vercel backend (21 Dec 2026, 16:55 IST)
+
+`GEMINI_API_KEY` added on Vercel and redeployed. `/api/health` → `"configured":true,"backend":"vercel"`.
+
+| Test | Result |
+|---|---|
+| Real UI on ambujsharma.com: "Hindi voice assistant for kirana store billing" | Report shown, score 74, 47 s |
+| n8n Executions after that run | No new execution, so the report came from the Vercel backend only |
+| Vercel backend with mock APIs (`test/agent.test.js`) | 8/8: normal, dedupe, all sources down, primary model fails, broken JSON, both models fail (502), slow AI, backend switch |
+| Full suite `npm test` | 25/25 |
+
+The n8n workflow stays importable and tested (11/11 local checks). Set `AGENT_BACKEND=n8n` on Vercel to route traffic back to n8n.
