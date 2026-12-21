@@ -66,7 +66,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```bash
 git clone https://github.com/ambuj90/ai-opportunity-agent
 cd ai-opportunity-agent
-npm test                      # 33 tests (API, Vercel backend, Claude, shared rate limit) with mock APIs, no network needed
+npm test                      # 34 tests (API, Vercel backend, Claude, filter, shared rate limit) with mock APIs, no network needed
 python3 scripts/build-workflow.py
 node scripts/build-public.js
 ```

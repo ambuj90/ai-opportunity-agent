@@ -127,3 +127,23 @@ test('relevance filter drops off-topic results (titles from a real report)', () 
   for (const it of keep) assert.ok(isRelevant(it, keys), 'should keep: ' + it.title);
   for (const it of drop) assert.ok(!isRelevant(it, keys), 'should drop: ' + it.title);
 });
+
+test('strict filter keeps only results with a word from the idea (junk seen live is dropped)', () => {
+  const { normalize, keywordsFor } = require('../lib/agent');
+  const ok = (data) => ({ ok: true, status: 200, data });
+  const raw = {
+    gh: ok({ items: [
+      { full_name: 'Mergifyio/mergify', html_url: 'https://github.com/Mergifyio/mergify', description: 'Merge queue and workflow automation for GitHub' },
+      { full_name: 'a/n8n-lite', html_url: 'https://github.com/a/n8n-lite', description: 'A small n8n alternative' },
+    ] }),
+    hn: ok({ hits: [1, 2, 3, 4, 5].map((i) => ({ objectID: String(i), title: `Show HN: n8n alternative number ${i}`, url: `https://x.dev/${i}` })) }),
+    so: ok({ items: [{ title: 'GitHub Actions self-hosted runner', link: 'https://stackoverflow.com/q/9' }] }),
+    dev: ok([]),
+    npm: ok({ objects: [{ package: { name: 'playwright', description: 'browser automation' } }, { package: { name: 'n8n', description: 'Workflow automation' } }] }),
+  };
+  const res = normalize(raw, keywordsFor('Open-source n8n alternative for small teams', {}, { strict: true }));
+  const titles = res.items.map((i) => i.title);
+  assert.ok(titles.includes('a/n8n-lite') && titles.includes('n8n'));
+  assert.ok(!titles.includes('Mergifyio/mergify') && !titles.includes('playwright'));
+  assert.equal(res.status.stackOverflow, 'empty');
+});

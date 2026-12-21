@@ -20,7 +20,7 @@ User → ambujsharma.com (WordPress page with the embed)
 
 AI order in the Vercel backend: Claude (`claude-sonnet-5-5`, answer forced through one tool call so it is always JSON) → Gemini primary → Gemini fallback. With only a Claude key, Claude Haiku is the fallback. Query planning uses Claude Haiku or Gemini Flash-Lite.
 
-Relevance filter: after the 5 searches, a result is kept only if it shares a real word with the idea or the search queries (DEV is matched on its title, because its tags always contain the searched tag). A source whose results were all off-topic is shown as empty. The n8n workflow uses the same rule.
+Relevance filter: after the 5 searches, a result is kept only if it contains a real word from the idea (if that leaves fewer than 6 results, words from the AI search queries also count) (DEV is matched on its title, because its tags always contain the searched tag). A source whose results were all off-topic is shown as empty. The n8n workflow uses the same rule.
 
 Rate limit: with `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, one shared counter covers every instance (5 per IP per 10 minutes, `DAILY_REPORT_LIMIT` per day for the whole site; IPs are stored hashed). Without them, or if Upstash is down, each instance keeps its own memory limit.
 
