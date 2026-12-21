@@ -45,7 +45,7 @@ Live screenshots (admin bar cropped):
 - `docs/screenshots/live-report-n8n-alternative.jpg`
 - `docs/screenshots/live-progress.jpg`
 
-The `desktop-*` and `mobile-*` PNGs come from the local mock run (sample data), used for layout checks at 1280 px and 390 px.
+The PNGs in `docs/screenshots/local-mock/` come from the local mock run (sample data), used for layout checks at 1280 px and 390 px. Everything else in `docs/screenshots/` is from the live site.
 
 ## Production, Vercel backend (21 Dec 2026, 16:55 IST)
 
@@ -59,3 +59,19 @@ The `desktop-*` and `mobile-*` PNGs come from the local mock run (sample data), 
 | Full suite `npm test` | 25/25 |
 
 The n8n workflow stays importable and tested (11/11 local checks). Set `AGENT_BACKEND=n8n` on Vercel to route traffic back to n8n.
+
+## Fixes round (21 Dec 2026, 18:10–18:25 IST)
+
+Tested in a clean cloud browser (not logged in) at 500 px wide, plus the 390 px Playwright check.
+
+| Change | Live result |
+|---|---|
+| Single H1 on the WordPress page (built-in title removed from the WordPress copy) | Page has one H1 |
+| UI wording: no longer says "n8n workflow"; flow shows Claude with Gemini as backup | Shown on both pages |
+| Relevance filter (idea word, or two search words) | Same idea "Open-source n8n alternative for small teams": first run 27 sources incl. off-topic DEV posts; after the filter 16 sources, 18 off-topic results removed, DEV junk gone |
+| Gemini model chain (3.6 Flash → 3.5 Flash → 3.5 Flash-Lite → 3.1 Flash-Lite) | One run before the chain: both models busy → clear "AI model is busy" message (`live-mobile-ai-busy.jpg`). After: three models busy, the fourth answered in 12 s (`live-mobile-report.jpg`); the footer lists the skipped models |
+| Claude as main AI | Code live and tested with mocks (4 tests). Waiting for `ANTHROPIC_API_KEY` on Vercel |
+| Shared rate limit + daily cap (Upstash) | Code live and tested with a fake Upstash (3 tests). Uses memory limits until the Upstash env vars are added |
+| Mobile | `live-mobile-form.jpg`, `live-mobile-progress.jpg`, `live-mobile-report.jpg`: no sideways scroll, progress card visible |
+
+Known limit: the relevance filter matches words, not meaning, so a borderline result can still slip through (for example a 2014 Stack Overflow question that mentions "workflow automation").

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const out = process.argv[2] || path.join(__dirname, '..', 'docs', 'screenshots');
+const out = process.argv[2] || path.join(__dirname, '..', 'docs', 'screenshots', 'local-mock');
 fs.mkdirSync(out, { recursive: true });
 const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 
