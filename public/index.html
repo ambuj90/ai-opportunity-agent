@@ -107,10 +107,10 @@
 @media (max-width:760px){#aoa-app .grid{grid-template-columns:1fr}#aoa-app .hero{grid-template-columns:1fr;justify-items:start}#aoa-app td:first-child{width:36%}}
 </style>
 
-<div class="aoa-intro"><span class="eyebrow"><i></i>n8n workflow · live research · Gemini</span>
+<div class="aoa-intro"><span class="eyebrow"><i></i>Live research · Claude and Gemini</span>
 <h1>AI Developer <em>Opportunity Agent</em></h1>
-<p class="lede">Describe a product or project idea. An n8n workflow searches GitHub, Hacker News, Stack Overflow, DEV and npm right now, removes duplicates, and an AI model turns what it found into a scored opportunity report: what exists, the gaps, an MVP, a tech stack and a roadmap.</p></div>
-<div class="flow" aria-label="How a request flows"><span>Your idea</span>→<span>Vercel API</span>→<span><b>n8n</b> workflow</span>→<span>5 live sources</span>→<span><b>Gemini</b></span>→<span>Report</span></div>
+<p class="lede">Describe a product or project idea. The agent searches GitHub, Hacker News, Stack Overflow, DEV and npm right now, removes duplicates, and an AI model turns what it found into a scored opportunity report: what exists, the gaps, an MVP, a tech stack and a roadmap.</p></div>
+<div class="flow" aria-label="How a request flows"><span>Your idea</span>→<span>Vercel API</span>→<span>AI plans the search</span>→<span>5 live sources</span>→<span><b>Claude</b> (Gemini as backup)</span>→<span>Report</span></div>
 
 <form class="card" id="aoa-form" novalidate>
   <label for="aoa-topic">Your idea <span class="hint">(a product, tool or project)</span></label>
@@ -158,6 +158,8 @@
   if (!root || root.dataset.ready) return;
   root.dataset.ready = '1';
   var API = root.getAttribute('data-api');
+  // Page already has its own title: drop the built-in one so there is a single H1.
+  if (root.getAttribute('data-intro') === 'off') { var intro = root.querySelector('.aoa-intro'); if (intro) intro.remove(); }
   var $ = function (id) { return document.getElementById(id); };
   var form = $('aoa-form'), topic = $('aoa-topic'), context = $('aoa-context'), submit = $('aoa-submit');
   var progress = $('aoa-progress'), errorBox = $('aoa-error'), results = $('aoa-results');
@@ -214,7 +216,7 @@
     rate_limited: ['Too many requests', null],
     timeout: ['That took too long', null],
     ai_failed: ['The AI model is busy', null],
-    workflow_inactive: ['The research workflow is offline', 'The n8n workflow is not active right now. Please try again later.'],
+    workflow_inactive: ['The research workflow is offline', 'The research service is not available right now. Please try again later.'],
     not_configured: ['Service not ready', null],
     origin_not_allowed: ['Not allowed from this site', null]
   };
@@ -362,7 +364,7 @@
     md.addEventListener('click', function () { download(toMarkdown(last), 'opportunity-report.md', 'text/markdown'); });
     toolbar.appendChild(again); toolbar.appendChild(md);
     results.appendChild(el('div', { class: 'meta' }, [
-      el('span', { text: 'Model: ' + (d.model || 'Gemini') }),
+      el('span', { text: 'Model: ' + (d.model || 'AI') }),
       el('span', { text: 'Workflow time: ' + Math.round((d.durationMs || 0) / 1000) + 's' }),
       el('span', { text: 'Search plan: ' + (d.research.plannedBy === 'ai' ? 'AI' : 'keywords') }),
       el('span', { text: 'Generated: ' + new Date(d.generatedAt).toLocaleString() })

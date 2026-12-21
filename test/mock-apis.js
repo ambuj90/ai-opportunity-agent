@@ -68,6 +68,17 @@ const server = http.createServer((req, res) => {
         usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 800 },
       });
     }
+    if (host === 'api.anthropic.com') {
+      if (!req.headers['x-api-key'] || !req.headers['anthropic-version']) return json(res, 401, { error: { message: 'missing key' } });
+      const b = JSON.parse(raw);
+      const isPlan = JSON.stringify(b.messages).includes('You plan web searches');
+      if (flag('FAILCLAUDE') && !isPlan) return json(res, 529, { error: { type: 'overloaded_error', message: 'Overloaded' } });
+      if (b.tool_choice?.name !== 'answer' || b.tools?.[0]?.input_schema?.type !== 'object') return json(res, 400, { error: { message: 'bad tool schema' } });
+      const input = isPlan
+        ? { github_query: 'ai invoice', hn_query: 'invoice automation', stackoverflow_query: 'invoice pdf parse', npm_query: 'invoice pdf', devto_tag: 'invoice' }
+        : { ...report, opportunityScore: 81 };
+      return json(res, 200, { model: b.model, stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't1', name: 'answer', input }] });
+    }
     if (flag('FAILSOURCES')) return json(res, 503, { message: 'down' });
     if (host === 'api.github.com')
       return json(res, 200, {

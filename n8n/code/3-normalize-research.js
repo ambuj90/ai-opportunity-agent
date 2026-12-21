@@ -111,9 +111,29 @@ else {
   );
 }
 
+// Keep only results that share a real word with the idea or the queries (same rule as lib/agent.js).
+const STOP = new Set(('a an the i we you my our to for of in on at by with and or but is are be want build make create ' +
+  'app application tool platform idea using use that this which who what how can will would should ' +
+  'like new simple small based some any about from into it its me need help').split(' '));
+const WEAK = new Set('open source alternative team teams users user people free best good easy simple tool tools app apps'.split(' '));
+const keys = [...new Set([v.topic, ...Object.values(v.queries || {})].join(' ').toLowerCase()
+  .replace(/[^\p{L}\p{N}\s+#.]/gu, ' ').split(/\s+/).map((w) => w.replace(/^[.-]+|[.-]+$/g, ''))
+  .filter((w) => w.length >= 3 && !STOP.has(w) && !WEAK.has(w)))];
+const isRelevant = (it) => {
+  if (!keys.length) return true;
+  const hay = (it.source === 'DEV' ? it.title : [it.title, it.description, ...(it.tags || []), ...(it.topics || [])].join(' ')).toLowerCase();
+  return keys.some((k) => hay.includes(k) || (k.length >= 7 && hay.includes(k.slice(0, 5))));
+};
+const relevant = items.filter(isRelevant);
+const filtered = items.length - relevant.length;
+const bySource = { GitHub: 'github', 'Hacker News': 'hackerNews', 'Stack Overflow': 'stackOverflow', DEV: 'devto', npm: 'npm' };
+for (const [src, key] of Object.entries(bySource)) {
+  if (status[key] === 'ok' && !relevant.some((it) => it.source === src)) status[key] = 'empty';
+}
+
 // Remove duplicates by link and by title
 const seen = new Set();
-const unique = items.filter((it) => {
+const unique = relevant.filter((it) => {
   if (!it.url || !it.title) return false;
   const u = it.url.toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
   const t = `${it.source}|${String(it.title).toLowerCase().trim()}`;
@@ -198,7 +218,7 @@ return [
   {
     json: {
       ...v,
-      research: { status, counts, total: unique.length, items: unique },
+      research: { status, counts, total: unique.length, filtered, items: unique },
       analysisRequest,
     },
   },

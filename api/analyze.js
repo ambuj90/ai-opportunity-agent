@@ -6,6 +6,7 @@
 const { validateInput } = require('../lib/validate');
 const { runAgent } = require('../lib/agent');
 const { pickBackend } = require('../lib/backend');
+const { checkShared } = require('../lib/shared-limit');
 const { createRateLimiter } = require('../lib/rate-limit');
 const { applyCors, send, clientIp, readJson } = require('../lib/http');
 
@@ -49,15 +50,27 @@ module.exports = async function handler(req, res) {
   if (!v.ok) return send(res, 400, { ok: false, error: 'invalid_input', message: v.errors.join('; '), details: v.errors });
 
   const ip = clientIp(req);
-  const a = perIp.check(ip);
-  const g = a.allowed ? global.check('all') : { allowed: true };
-  if (!a.allowed || !g.allowed) {
-    const retry = !a.allowed ? a.retryAfter : g.retryAfter;
+  // Shared limit (Upstash) when configured; otherwise the per-instance memory limit.
+  const shared = await checkShared(ip);
+  let blocked = null;
+  if (shared) {
+    if (!shared.allowed) blocked = shared;
+  } else {
+    const a = perIp.check(ip);
+    const g = a.allowed ? global.check('all') : { allowed: true };
+    if (!a.allowed) blocked = { retryAfter: a.retryAfter, scope: 'ip' };
+    else if (!g.allowed) blocked = { retryAfter: g.retryAfter, scope: 'site' };
+  }
+  if (blocked) {
+    const retry = blocked.retryAfter;
     res.setHeader('Retry-After', String(retry));
     return send(res, 429, {
       ok: false,
       error: 'rate_limited',
-      message: `Too many requests. Please try again in ${Math.ceil(retry / 60)} minute(s).`,
+      message:
+        blocked.scope === 'day'
+          ? 'The free daily limit for this tool is used up. Please try again tomorrow.'
+          : `Too many requests. Please try again in ${Math.ceil(retry / 60)} minute(s).`,
       retryAfter: retry,
     });
   }

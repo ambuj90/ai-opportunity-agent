@@ -14,7 +14,7 @@ Before building anything, a developer should know: who already built it, whether
 
 | Backend | When it runs | Cost |
 |---|---|---|
-| **Vercel** (default, live on the site) | `GEMINI_API_KEY` is set on Vercel. Research + Gemini run inside `/api/analyze` ([lib/agent.js](lib/agent.js)). | Free (Vercel Hobby + Gemini free key) |
+| **Vercel** (default, live on the site) | `ANTHROPIC_API_KEY` and/or `GEMINI_API_KEY` set on Vercel. Research + AI run inside `/api/analyze` ([lib/agent.js](lib/agent.js)). Claude writes the report when its key is set; Gemini is the backup. | Vercel Hobby free; Gemini free; Claude pay-per-use |
 | **n8n** | `N8N_WEBHOOK_URL` + `N8N_WEBHOOK_SECRET` set and no Gemini key, or `AGENT_BACKEND=n8n`. | n8n Cloud plan or your own server |
 
 Both run the same steps with the same prompts and return the same JSON, so the website does not care which one answered. `/api/health` shows which backend is active.
@@ -50,7 +50,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 |---|---|
 | `api/analyze.js` | Vercel serverless function: the only public entry point |
 | `api/health.js` | Health check (`configured: true/false`, never secrets) |
-| `lib/agent.js` | The research + Gemini pipeline for the Vercel backend |
+| `lib/agent.js` | The research + AI pipeline for the Vercel backend (Claude, Gemini, relevance filter) |
+| `lib/shared-limit.js` | Optional shared rate limit + daily cap with Upstash Redis |
 | `lib/` | Also: input validation, rate limiter, CORS helpers, backend switch |
 | `public/index.html` | Standalone page on the Vercel domain (built from the embed) |
 | `embed/opportunity-agent.html` | The UI used on ambujsharma.com (WordPress) |
@@ -65,7 +66,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```bash
 git clone https://github.com/ambuj90/ai-opportunity-agent
 cd ai-opportunity-agent
-npm test                      # 25 tests (API + Vercel backend with mock APIs), no network needed
+npm test                      # 33 tests (API, Vercel backend, Claude, shared rate limit) with mock APIs, no network needed
 python3 scripts/build-workflow.py
 node scripts/build-public.js
 ```

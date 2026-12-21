@@ -13,6 +13,7 @@ module.exports = function handler(req, res) {
     service: 'ai-opportunity-agent',
     configured: Boolean(pickBackend()),
     backend: pickBackend() || 'none',
+    ai: [process.env.ANTHROPIC_API_KEY && 'claude', process.env.GEMINI_API_KEY && 'gemini'].filter(Boolean),
     time: new Date().toISOString(),
   });
 };

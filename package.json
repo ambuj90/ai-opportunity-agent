@@ -7,7 +7,7 @@
   "author": "Ambuj Sharma (https://ambujsharma.com)",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/api.test.js test/agent.test.js",
+    "test": "node --test test/api.test.js test/agent.test.js test/claude.test.js test/shared-limit.test.js",
     "test:n8n": "bash test/run-n8n-local.sh",
     "build:workflow": "python3 scripts/build-workflow.py"
   }

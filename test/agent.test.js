@@ -101,3 +101,29 @@ test('AGENT_BACKEND=n8n without n8n settings is reported as not configured', () 
   assert.equal(pickBackend({ N8N_WEBHOOK_URL: 'u', N8N_WEBHOOK_SECRET: 's' }), 'n8n');
   assert.equal(pickBackend({ GEMINI_API_KEY: 'x', N8N_WEBHOOK_URL: 'u', N8N_WEBHOOK_SECRET: 's', AGENT_BACKEND: 'n8n' }), 'n8n');
 });
+
+test('relevance filter drops off-topic results (titles from a real report)', () => {
+  const { keywordsFor, isRelevant } = require('../lib/agent');
+  const keys = keywordsFor('Open-source n8n alternative for small teams', {
+    github: 'open source workflow automation',
+    hn: 'n8n alternative',
+    stackoverflow: 'workflow automation nodejs',
+    npm: 'workflow engine',
+    devto: 'workflow',
+  });
+  const keep = [
+    { source: 'GitHub', title: 'kestra-io/kestra', description: 'Event Driven Orchestration & Scheduling Platform for Mission Critical Applications', topics: ['workflow', 'orchestration'] },
+    { source: 'Hacker News', title: 'Launch HN: Activepieces (YC S22) – Open-Source Zapier Alternative with automation' },
+    { source: 'Hacker News', title: 'Show HN: Terse, TypeScript First Workflow Builder' },
+    { source: 'Stack Overflow', title: 'Workflow automation in nodejs' },
+  ];
+  const drop = [
+    { source: 'DEV', title: 'Our Looping Factory Cut DEV Page Load Time by 75% and Counting', tags: ['workflow'] },
+    { source: 'DEV', title: '3 words worth a billion dollars: Drift to Determinism (DriDe)', tags: ['workflow'] },
+    { source: 'DEV', title: 'Setting up a public URL that flashes my office lights', tags: ['workflow'] },
+    { source: 'Hacker News', title: 'Show HN: Tymeslot – Open-source cal.com alternative built with Elixir/Phoenix' },
+    { source: 'Stack Overflow', title: 'ask for user input for selenium', tags: ['python', 'selenium'] },
+  ];
+  for (const it of keep) assert.ok(isRelevant(it, keys), 'should keep: ' + it.title);
+  for (const it of drop) assert.ok(!isRelevant(it, keys), 'should drop: ' + it.title);
+});
