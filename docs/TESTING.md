@@ -12,6 +12,37 @@ API tests: normal request, empty input, too long, link only, honeypot, bad JSON,
 
 n8n tests: normal request, duplicate removal, empty input 400, link-only 400, too long 400, all research APIs down (run continues), primary AI 500 → fallback, primary AI bad JSON → fallback, both AI fail → 502, slow AI, wrong webhook secret → 403.
 
-## Production
+## Production (21 Dec 2026, live on ambujsharma.com)
 
-Filled in after the live run on ambujsharma.com (see below).
+Setup: n8n Cloud workflow published as "v1.0 production", Vercel `/api/health` returns `configured: true`, WordPress page https://ambujsharma.com/ai-opportunity-agent/ published, GoDaddy cache flushed.
+
+| # | Test | How | Result |
+|---|------|-----|--------|
+| 1 | Normal request (API) | POST from ambujsharma.com: "AI tool that turns n8n workflows into documentation for small teams" | 200, score 74, 27 sources (GitHub 8, HN 7, DEV 6, npm 6), queries planned by AI, 42 s |
+| 2 | Normal request (real UI) | Typed "WhatsApp bot that reminds small Indian shop owners about pending udhaar payments" and pressed Analyze | Report shown on the page, score 82, verdict "Build with changes", cited refs |
+| 3 | Normal request (UI, narrow window) | "Open-source n8n alternative for small teams" | Report shown, score 62, verdict "Niche down", no horizontal scroll |
+| 4 | Empty input (UI) | Analyze with an empty box | Inline message "Describe your idea in at least 8 characters", no request sent |
+| 5 | Empty topic (API) | `{"topic":""}` | 400 invalid_input |
+| 6 | Too short | `abc` | 400 invalid_input |
+| 7 | Too long | 301 characters | 400 invalid_input |
+| 8 | Link only | `https://example.com/some-page` | 400 invalid_input |
+| 9 | Broken JSON | `{oops` | 400 bad_json |
+| 10 | Body over 8 KB | 9000-char context | 413 too_large |
+| 11 | Honeypot filled | `website` field set | 400 invalid_input |
+| 12 | Wrong method | GET | 405 |
+| 13 | CORS preflight | OPTIONS | 204 |
+| 14 | Other website calling the API | fetch from https://ambujsharma.app.n8n.cloud | Blocked by the browser (server answers 403 origin_not_allowed without CORS headers) |
+| 15 | Webhook without the key | POST straight to the n8n production URL with no `X-Agent-Key` | 403 "Authorization data is wrong!" |
+| 16 | n8n execution log | n8n → Executions | 3 production runs "Succeeded" (44 s, 1 m 23 s, 20 s), tagged v1.0 production |
+
+Failure paths (AI down, n8n down, slow, API fail) are covered by the local mock suite above (11/11) and the API tests (17/17), because they cannot be forced safely on the live system. One real failure did happen live: Gemini returned 503 "high demand" on the primary model during the first cloud run; the fallback model produced the report. After that, retries (2 tries) were added to all three Gemini nodes.
+
+Bug found in production and fixed: the WordPress theme has its own `.progress` class (a 2 px reading bar), which collapsed the progress card. The card class is now `aoa-progress`. Verified live after the fix (screenshot below).
+
+Live screenshots (admin bar cropped):
+
+- `docs/screenshots/live-report-udhaar-bot.jpg`
+- `docs/screenshots/live-report-n8n-alternative.jpg`
+- `docs/screenshots/live-progress.jpg`
+
+The `desktop-*` and `mobile-*` PNGs come from the local mock run (sample data), used for layout checks at 1280 px and 390 px.

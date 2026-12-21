@@ -4,7 +4,7 @@ Type a product idea. An **n8n workflow** researches it live on **GitHub, Hacker 
 
 **Live:** https://ambujsharma.com/ai-opportunity-agent/ · **API:** https://ai-opportunity-agent-vert.vercel.app/api/health
 
-![Report on desktop](docs/screenshots/desktop-4-report.png)
+![Report on desktop](docs/screenshots/live-report-udhaar-bot.jpg)
 
 ## Why this exists
 

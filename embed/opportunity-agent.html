@@ -36,7 +36,7 @@
 #aoa-app .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #aoa-app [hidden]{display:none!important}
 #aoa-app[data-intro="off"]{padding-top:8px}#aoa-app[data-intro="off"] .aoa-intro{display:none}#aoa-app[data-intro="off"] .flow{margin-top:0}
-#aoa-app .progress{margin-top:22px}
+#aoa-app .aoa-progress{margin-top:22px;height:auto;width:auto;position:relative;top:auto;left:auto}
 #aoa-app .steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 #aoa-app .steps li{display:flex;gap:12px;align-items:center;color:var(--a-dim);font-size:15px}
 #aoa-app .steps li .d{width:20px;height:20px;border-radius:50%;border:2px solid var(--a-line2);flex:none;display:grid;place-items:center;font-size:11px}
@@ -119,7 +119,7 @@
   </div>
 </form>
 
-<div class="card progress" id="aoa-progress" hidden aria-live="polite">
+<div class="card aoa-progress" id="aoa-progress" hidden aria-live="polite">
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><h3 style="font-size:18px">Researching <span id="aoa-progress-topic" style="color:var(--a-dim);font-weight:400"></span></h3><span class="timer" id="aoa-timer">0s</span></div>
   <ol class="steps" id="aoa-steps">
     <li><span class="d"></span>Checking your idea</li>
