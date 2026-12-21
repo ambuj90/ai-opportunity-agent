@@ -36,8 +36,9 @@ PY
 "$N8N_BIN" publish:workflow --id=aoaLocalTest01 >/dev/null 2>&1 || true
 "$N8N_BIN" start > "$WORK/n8n.log" 2>&1 & N8N=$!
 for i in $(seq 1 90); do curl -sf http://localhost:5788/healthz >/dev/null && break; sleep 1; done
-sleep 3
 URL=http://localhost:5788/webhook/opportunity-agent
+# wait until the published webhook is registered (not 404)
+for i in $(seq 1 30); do c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL" -H 'content-type: application/json' -d '{}'); [ "$c" != 404 ] && break; sleep 1; done
 call() { curl -s -o "$WORK/out.json" -w '%{http_code}' -X POST "$URL" -H 'content-type: application/json' -H "X-Agent-Key: $1" -d "$2"; }
 pass=0; fail=0
 check() { # name, expected code, actual code, jq-ish python check

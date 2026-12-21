@@ -45,7 +45,7 @@ def http_get(name, url, query, pos, headers=None):
         p['headerParameters'] = {'parameters': [{'name': k, 'value': v} for k, v in headers]}
     add(name, 'n8n-nodes-base.httpRequest', 4.2, p, pos, onError='continueRegularOutput', alwaysOutputData=True)
 
-def gemini(name, model_expr, body_expr, timeout, pos):
+def gemini(name, model_expr, body_expr, timeout, pos, wait=2000):
     add(name, 'n8n-nodes-base.httpRequest', 4.2, {
         'method': 'POST',
         'url': '=' + GEMINI + '/v1beta/models/{{ ' + model_expr + ' }}:generateContent',
@@ -55,7 +55,8 @@ def gemini(name, model_expr, body_expr, timeout, pos):
         'specifyBody': 'json',
         'jsonBody': '={{ JSON.stringify(' + body_expr + ') }}',
         'options': {'timeout': timeout},
-    }, pos, onError='continueRegularOutput', alwaysOutputData=True)
+    }, pos, onError='continueRegularOutput', alwaysOutputData=True,
+       retryOnFail=True, maxTries=2, waitBetweenTries=wait)
 
 add('Webhook', 'n8n-nodes-base.webhook', 2, {
     'httpMethod': 'POST',
@@ -97,7 +98,7 @@ add('Respond 400 (invalid input)', 'n8n-nodes-base.respondToWebhook', 1.4, {
     'options': {'responseCode': 400},
 }, [880, 520])
 
-gemini('Plan search queries (Gemini)', "$('Settings').first().json.plannerModel", '$json.planRequest', 20000, [880, 200])
+gemini('Plan search queries (Gemini)', "$('Settings').first().json.plannerModel", '$json.planRequest', 20000, [880, 200], wait=1500)
 add('Build search queries', 'n8n-nodes-base.code', 2, {'jsCode': code('2-build-search-queries.js')}, [1100, 200])
 
 ua = [('User-Agent', 'ai-opportunity-agent (github.com/ambuj90/ai-opportunity-agent)')]
