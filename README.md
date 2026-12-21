@@ -1,6 +1,6 @@
 # AI Developer Opportunity Agent
 
-Type a product idea. An **n8n workflow** researches it live on **GitHub, Hacker News, Stack Overflow, DEV and npm**, removes duplicates, and **Gemini** turns the findings into a scored opportunity report: what already exists, market signals, gaps, an MVP, a tech stack, architecture, roadmap, content ideas and a final verdict. Every fact about an existing project links back to the source it came from.
+Type a product idea. The agent researches it live on **GitHub, Hacker News, Stack Overflow, DEV and npm**, removes duplicates, and **Gemini** turns the findings into a scored opportunity report: what already exists, market signals, gaps, an MVP, a tech stack, architecture, roadmap, content ideas and a final verdict. Every fact about an existing project links back to the source it came from.
 
 **Live:** https://ambujsharma.com/ai-opportunity-agent/ · **API:** https://ai-opportunity-agent-vert.vercel.app/api/health
 
@@ -10,7 +10,16 @@ Type a product idea. An **n8n workflow** researches it live on **GitHub, Hacker 
 
 Before building anything, a developer should know: who already built it, whether people are asking for it, and what a realistic first version looks like. Doing that by hand means 30+ minutes across five sites. This agent does it in about a minute, with sources, and shows the work.
 
-## How it works
+## Two backends, same result
+
+| Backend | When it runs | Cost |
+|---|---|---|
+| **Vercel** (default, live on the site) | `GEMINI_API_KEY` is set on Vercel. Research + Gemini run inside `/api/analyze` ([lib/agent.js](lib/agent.js)). | Free (Vercel Hobby + Gemini free key) |
+| **n8n** | `N8N_WEBHOOK_URL` + `N8N_WEBHOOK_SECRET` set and no Gemini key, or `AGENT_BACKEND=n8n`. | n8n Cloud plan or your own server |
+
+Both run the same steps with the same prompts and return the same JSON, so the website does not care which one answered. `/api/health` shows which backend is active.
+
+## How it works (n8n backend; the Vercel backend runs the same steps in one function)
 
 ```
 Browser (ambujsharma.com)
@@ -41,7 +50,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 |---|---|
 | `api/analyze.js` | Vercel serverless function: the only public entry point |
 | `api/health.js` | Health check (`configured: true/false`, never secrets) |
-| `lib/` | Input validation, rate limiter, CORS helpers |
+| `lib/agent.js` | The research + Gemini pipeline for the Vercel backend |
+| `lib/` | Also: input validation, rate limiter, CORS helpers, backend switch |
 | `public/index.html` | Standalone page on the Vercel domain (built from the embed) |
 | `embed/opportunity-agent.html` | The UI used on ambujsharma.com (WordPress) |
 | `n8n/opportunity-agent.workflow.json` | **Importable n8n workflow** |
@@ -55,7 +65,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```bash
 git clone https://github.com/ambuj90/ai-opportunity-agent
 cd ai-opportunity-agent
-npm test                      # 17 API tests, no network needed
+npm test                      # 25 tests (API + Vercel backend with mock APIs), no network needed
 python3 scripts/build-workflow.py
 node scripts/build-public.js
 ```

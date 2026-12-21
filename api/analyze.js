@@ -1,7 +1,11 @@
 // POST /api/analyze
-// Browser -> this function -> n8n production webhook (secret header) -> JSON report.
-// The n8n URL and secret live only in Vercel environment variables.
+// Browser -> this function -> report. Two interchangeable backends:
+//   vercel (default when GEMINI_API_KEY is set): research + Gemini run inside this function (lib/agent.js). Free, no n8n.
+//   n8n: forwards to the n8n production webhook with the secret header (N8N_WEBHOOK_URL + N8N_WEBHOOK_SECRET).
+// AGENT_BACKEND=n8n or AGENT_BACKEND=vercel forces one. Secrets live only in Vercel environment variables.
 const { validateInput } = require('../lib/validate');
+const { runAgent } = require('../lib/agent');
+const { pickBackend } = require('../lib/backend');
 const { createRateLimiter } = require('../lib/rate-limit');
 const { applyCors, send, clientIp, readJson } = require('../lib/http');
 
@@ -21,10 +25,11 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { ok: false, error: 'method_not_allowed', message: 'Use POST.' });
   }
 
+  const backend = pickBackend();
   const url = process.env.N8N_WEBHOOK_URL;
   const secret = process.env.N8N_WEBHOOK_SECRET;
-  if (!url || !secret) {
-    console.error('analyze: missing N8N_WEBHOOK_URL or N8N_WEBHOOK_SECRET');
+  if (!backend) {
+    console.error('analyze: no backend configured (GEMINI_API_KEY or N8N_WEBHOOK_URL + N8N_WEBHOOK_SECRET)');
     return send(res, 503, { ok: false, error: 'not_configured', message: 'The service is not configured yet.' });
   }
 
@@ -58,6 +63,17 @@ module.exports = async function handler(req, res) {
   }
 
   const requestId = `req_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+  if (backend === 'vercel') {
+    try {
+      const out = await runAgent({ topic: v.topic, context: v.context, requestId });
+      return send(res, out.status, out.body);
+    } catch (e) {
+      console.error('analyze: agent crashed', e);
+      return send(res, 502, { ok: false, error: 'workflow_failed', message: 'The research failed. Please try again.', requestId });
+    }
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const started = Date.now();

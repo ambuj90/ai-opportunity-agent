@@ -2,6 +2,14 @@
 
 Order: secret → n8n → Vercel → website. Takes about 20 minutes.
 
+## 0. Free setup (Vercel backend, no n8n)
+
+1. Get a free Gemini key at https://aistudio.google.com/apikey
+2. Vercel → Project → Settings → Environment Variables → add `GEMINI_API_KEY` (Production + Preview) and `ALLOWED_ORIGINS`.
+3. Redeploy. `/api/health` must show `"configured":true,"backend":"vercel"`.
+
+That is all. Steps 1 and 2 below are only for the n8n backend. If both are configured, Vercel is used unless `AGENT_BACKEND=n8n`.
+
 ## 1. Make a secret
 
 Any long random string, for example from a terminal:

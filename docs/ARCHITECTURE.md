@@ -11,6 +11,15 @@ User → ambujsharma.com (WordPress page with the embed)
      → n8n → Vercel → User
 ```
 
+## Backends
+
+`api/analyze.js` picks a backend with `lib/backend.js`:
+
+- **vercel**: `lib/agent.js` runs the pipeline inside the function. The whole run is capped at about 115 s (the website gives up at 125 s): planner 20 s, sources 12 s each in parallel, then primary and fallback Gemini models share what is left. Each Gemini call retries once on 429, 5xx or timeout.
+- **n8n**: the request goes to the n8n production webhook with the `X-Agent-Key` header (below).
+
+The live site uses the Vercel backend because it needs no paid plan and no always-on server. The n8n workflow stays in the repo as an importable, tested alternative.
+
 ## Why each piece
 
 | Piece | Job | Why here |

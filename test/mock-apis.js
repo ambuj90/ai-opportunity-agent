@@ -1,5 +1,5 @@
 // Local stand-in for Gemini, GitHub, Hacker News, Stack Overflow, DEV and npm.
-// Used only by the local n8n workflow tests (test/run-n8n-local.sh).
+// Used by the local n8n workflow tests (test/run-n8n-local.sh) and the Vercel backend tests (test/agent.test.js).
 // Special words in the topic switch on failures:
 //   FAILSOURCES -> every research API returns 503
 //   FAILPRIMARY -> the primary Gemini model returns 500 (fallback should answer)
@@ -49,7 +49,7 @@ const server = http.createServer((req, res) => {
     const path = '/' + rest.join('/');
 
     if (host === 'generativelanguage.googleapis.com') {
-      if (!url.searchParams.get('key')) return json(res, 403, { error: { message: 'API key not valid' } });
+      if (!url.searchParams.get('key') && !req.headers['x-goog-api-key']) return json(res, 403, { error: { message: 'API key not valid' } });
       const model = path.split('/').pop().split(':')[0];
       const isPlan = raw.includes('You plan web searches');
       if (flag('SLOW')) await new Promise((r) => setTimeout(r, 4000));
@@ -88,4 +88,5 @@ const server = http.createServer((req, res) => {
     json(res, 404, { error: 'unknown mock path ' + url.pathname });
   });
 });
-server.listen(PORT, () => console.log('mock APIs on', PORT));
+if (require.main === module) server.listen(PORT, () => console.log('mock APIs on', PORT));
+module.exports = server;
