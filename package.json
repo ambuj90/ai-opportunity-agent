@@ -1,0 +1,14 @@
+{
+  "name": "ai-opportunity-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Developer Opportunity Agent: n8n researches GitHub, Hacker News, Stack Overflow, DEV and npm, Gemini writes a structured opportunity report.",
+  "license": "MIT",
+  "author": "Ambuj Sharma (https://ambujsharma.com)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/api.test.js",
+    "test:n8n": "bash test/run-n8n-local.sh",
+    "build:workflow": "python3 scripts/build-workflow.py"
+  }
+}
